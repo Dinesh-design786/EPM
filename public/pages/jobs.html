@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>EPM Referral Community | Opportunity board</title>
+    <link rel="stylesheet" href="jobs.css" />
+    <link rel="stylesheet" href="sketchbook.css" />
+  </head>
+  <body>
+    <div class="wash" aria-hidden="true"></div>
+    <div id="epm-board">
+      <header>
+        <div class="brand">
+          <span class="mark" aria-hidden="true">✳</span>
+          <div><strong>EPM</strong><small>Referral Community</small></div>
+        </div>
+        <nav aria-label="Candidate workspace">
+          <button data-tab="Explore" aria-current="true">Explore jobs</button
+          ><button data-tab="Saved">Saved jobs</button
+          ><button data-tab="Applications">Applications</button
+          ><a href="/resume" style="color: inherit; align-self: center; padding: 6px">Résumé checker</a
+          ><button id="signout">Sign out</button
+          ><a href="admin.html" style="color: inherit; align-self: center; padding: 6px">Admin</a>
+        </nav>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="art" aria-hidden="true"></div>
+          <div class="eyebrow">India opportunity board</div>
+          <h1>Find your <em>next role.</em></h1>
+          <p>Discover IT and non-IT opportunities across India.</p>
+          <form class="search" role="search">
+            <span aria-hidden="true">⌕</span
+            ><input
+              aria-label="Job title, skill or company"
+              placeholder="Job title, skill or company"
+            /><button>Search</button>
+          </form>
+        </section>
+        <div class="layout">
+          <section>
+            <div class="heading">
+              <h2>Open roles</h2>
+              <span class="count" aria-live="polite"></span>
+            </div>
+            <div class="filters">
+              <select aria-label="Category">
+                <option>All categories</option>
+                <option>IT</option>
+                <option>Non-IT</option></select
+              ><select aria-label="Location">
+                <option>All locations</option></select
+              ><select aria-label="Work mode">
+                <option>Work mode</option>
+                <option>Hybrid</option>
+                <option>Remote</option>
+                <option>On-site</option>
+              </select>
+            </div>
+            <div class="details" hidden tabindex="-1"></div>
+            <div class="grid"></div>
+          </section>
+          <aside>
+            <section>
+              <div class="eyebrow">Weekly plan</div>
+              <h3>EPM Starter</h3>
+              <div><span class="price">₹49</span> / 7 days</div>
+              <hr />
+              <b>15 application credits</b>
+              <p class="minor">Use credits for EPM applications and employer-site referrals.</p>
+              <hr />
+              <p class="minor">Renew manually. Unused credits expire after 7 days.</p>
+            </section>
+          </aside>
+        </div>
+      </main>
+      <footer>Design preview · Sample opportunities and applications</footer>
+    </div>
+    <script type="module" src="board.js"></script>
+  </body>
+</html>

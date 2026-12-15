@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Publishing desk · EPM</title>
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="sketchbook.css" />
+  </head>
+  <body>
+    <div class="wash" aria-hidden="true"></div>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">✳</span>EPM <small>Referral Community</small>
+      </div>
+      <a href="index.html">Candidate board</a>
+    </header>
+    <main>
+      <div class="banner">
+        <div>
+          <div class="kicker">Admin workspace</div>
+          <h1>Publishing desk</h1>
+        </div>
+        <button class="btn primary" id="new" hidden>＋ New job</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <form id="login" class="panel">
+        <h2>Admin sign-in</h2>
+        <label
+          >Password<input type="password" name="password" autocomplete="current-password" required
+        /></label>
+        <div class="actions"><button class="btn primary">Sign in</button></div>
+      </form>
+      <form id="editor" class="panel" hidden>
+        <h2 id="editorTitle">New job</h2>
+        <div class="fields">
+          <label>Job title<input name="title" required maxlength="200" /></label
+          ><label>Company<input name="company" maxlength="200" /></label>
+          <label
+            >India location<input
+              name="city"
+              placeholder="e.g. Bengaluru or India-wide"
+              maxlength="200" /></label
+          ><label
+            >Work mode<select name="mode">
+              <option>Hybrid</option>
+              <option>On-site</option>
+              <option>Remote</option>
+            </select></label
+          >
+          <label
+            >Category<select name="category">
+              <option>IT</option>
+              <option>Non-IT</option>
+            </select></label
+          ><label
+            >Employment type<select name="employment">
+              <option>Full-time</option>
+              <option>Part-time</option>
+              <option>Contract</option>
+              <option>Internship</option>
+            </select></label
+          >
+          <label
+            >Experience<input
+              name="experience"
+              maxlength="200"
+              placeholder="e.g. Fresher or 2–4 years" /></label
+          ><label>Skills<input name="skills" maxlength="200" placeholder="e.g. SQL, analytics" /></label>
+          <label class="wide"
+            >Job description<textarea name="description" rows="4" maxlength="8000"></textarea>
+          </label>
+          <label
+            >Application destination<select name="destination">
+              <option value="EPM">Apply through EPM</option>
+              <option value="External">Employer website</option>
+            </select></label
+          ><label id="urlField" hidden
+            >Employer application URL<input name="url" placeholder="https://" maxlength="2000"
+          /></label>
+        </div>
+        <div class="actions">
+          <button class="btn primary" value="Published" id="publish">Publish job</button
+          ><button class="btn" value="Draft" id="draft">Save draft</button
+          ><button class="btn" type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+      <section id="desk" class="panel" hidden>
+        <div class="toolbar">
+          <h2>Job listings</h2>
+          <select aria-label="Filter listings" id="status">
+            <option>All statuses</option>
+            <option>Draft</option>
+            <option>Published</option>
+          </select>
+        </div>
+        <div id="list"></div>
+      </section>
+      <button id="logout" class="btn" hidden>Sign out</button>
+    </main>
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>

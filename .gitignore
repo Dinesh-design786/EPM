@@ -1,3 +1,8 @@
 data/
 node_modules/
 .env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+firebase-debug*.log

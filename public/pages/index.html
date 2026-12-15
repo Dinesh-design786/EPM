@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sign in · EPM Referral Community</title>
+    <link rel="stylesheet" href="candidate.css" />
+    <link rel="stylesheet" href="sketchbook.css" />
+  </head>
+  <body>
+    <div class="wash" aria-hidden="true"></div>
+    <header>
+      <a class="brand" href="/"
+        ><span>✳</span><strong>EPM<small>Referral Community</small></strong></a
+      ><a href="admin.html">Admin sign-in</a>
+    </header>
+    <main class="entry">
+      <section class="intro">
+        <p class="eyebrow">India opportunity board</p>
+        <h1>Find where your<br /><em>skills fit.</em></h1>
+        <p>
+          Compare your résumé with open roles across India and see which skills each employer is looking
+          for.
+        </p>
+        <img class="garden" src="/sketchbook/botanic-gardens.png" alt="" />
+      </section>
+      <section class="card auth">
+        <div class="switch" aria-label="Account options">
+          <button id="signin" aria-pressed="true">Sign in</button
+          ><button id="register" aria-pressed="false">Register</button>
+        </div>
+        <h2 id="heading">Welcome back</h2>
+        <button id="google" class="secondary" disabled>
+          <b aria-hidden="true">G</b> Continue with Google</button
+        ><small id="googleHint"></small>
+        <div class="divider">or use email</div>
+        <form id="account">
+          <label
+            >Email address<input
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              maxlength="254"
+              placeholder="you@example.com"
+          /></label>
+          <label
+            >Password<input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              maxlength="256" /></label
+          ><small id="hint" hidden>Use at least 10 characters.</small
+          ><button class="primary" id="submit">Sign in</button>
+        </form>
+        <p id="message" role="status"></p>
+      </section>
+    </main>
+    <script type="module" src="login.js"></script>
+  </body>
+</html>
