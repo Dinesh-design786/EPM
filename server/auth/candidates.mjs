@@ -2,6 +2,7 @@ import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { enabled, authClient, googleEnabled } from '../db/supabase.mjs';
 import { firebaseConfig, verifyGoogleUser } from './firebase-auth.mjs';
+import { confirmationPolicy } from './confirmation.mjs';
 
 const derive = promisify(scrypt);
 const random = () => randomBytes(32).toString('hex');
@@ -23,6 +24,7 @@ export function candidateAuth(db, origin, body) {
   const sessions = new Map(),
     states = new Map();
   const attempts = [];
+  const mail = confirmationPolicy(process.env.EPM_AUTH_EMAILS === 'true');
   const google = enabled || Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   const callback = origin + '/auth/google/callback';
   function session(req) {
@@ -47,7 +49,7 @@ export function candidateAuth(db, origin, body) {
     const path = url.pathname;
     if (path === '/api/candidate/config' && req.method === 'GET') {
       const available = firebaseConfig || (enabled ? await googleEnabled().catch(() => false) : google);
-      json(200, { google: Boolean(available), firebase: firebaseConfig });
+      json(200, { google: Boolean(available), firebase: firebaseConfig, emailRegistration: !enabled || mail.active });
     } else if (path === '/api/candidate/firebase' && req.method === 'POST' && firebaseConfig) {
       const input = await body(req);
       const user = await verifyGoogleUser(input?.idToken);
@@ -73,12 +75,13 @@ export function candidateAuth(db, origin, body) {
       if (path.endsWith('/resend')) {
         if (!enabled || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
           fail(400, 'Enter your registered email address.');
+        mail.reserve(email);
         const { error } = await authClient().resend({
           type: 'signup',
           email,
           options: { emailRedirectTo: origin + '/' },
         });
-        if (error) fail(429, 'Could not resend the email. Wait a minute and try again.');
+        if (error) fail(429, 'Could not resend the email. Try later or continue with Google.');
         json(200, { ok: true });
         return true;
       }
@@ -94,6 +97,7 @@ export function candidateAuth(db, origin, body) {
         const registering = path.endsWith('/register');
         if (registering && password.length < 10)
           fail(400, 'Choose a password of at least 10 characters.');
+        if (registering) mail.reserve(email);
         const auth = authClient();
         const { data, error } = registering
           ? await auth.signUp({ email, password, options: { emailRedirectTo: origin + '/' } })
@@ -101,6 +105,7 @@ export function candidateAuth(db, origin, body) {
         if (error) {
           if (error.status === 429) fail(429, 'Too many requests. Try again later.');
           if (error.code === 'email_not_confirmed') {
+            if (!mail.active) fail(403, 'This email is unconfirmed. Use your original link or continue with Google.');
             json(403, { confirmEmail: true });
             return true;
           }

@@ -10,6 +10,22 @@ Before committing, check `git status --short` for private files or debug logs.
 Without cloud settings, the launcher uses local SQLite and generates a missing admin password in
 `.env`. Run `npm test` to check listing validation and skill matching without connecting to live data.
 
+## Confirmation emails
+
+Supabase registration and confirmation resends are paused by default. Existing confirmed accounts
+can sign in with a password. Google sign-in remains available when configured. For development,
+use local SQLite without Supabase settings. Local registration sends no mail.
+
+Before enabling public email registration, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+in Supabase Auth, verify your sender, and enable bounce suppression with your provider.
+Keep email confirmations enabled. Set `EPM_AUTH_EMAILS=true` in the private server environment
+and restart EPM. Use a controlled inbox to verify delivery. Set the flag back to false and restart
+to pause sending again.
+
+EPM allows one confirmation attempt per address and ten total per server process per hour.
+These counters reset on restart. Requests made directly to Supabase bypass EPM, so configure
+provider-side rate limits and monitor delivery events as well.
+
 ## Where to make changes
 
 | Folder | Responsibility |

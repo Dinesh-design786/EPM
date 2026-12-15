@@ -1,5 +1,8 @@
 import { $ } from './shared.js';
 
+let emailRegistration = false;
+$('#register').disabled = true;
+
 const resend = document.createElement('button');
 resend.type = 'button';
 resend.className = 'secondary';
@@ -43,9 +46,23 @@ function mode(value) {
 $('#signin').onclick = () => mode(false);
 $('#register').onclick = () => mode(true);
 async function prepareGoogle(config) {
+  emailRegistration = config.emailRegistration === true;
+  $('#register').disabled = false;
+  if (emailRegistration && (params.has('error') || fragment.has('error')) && params.get('error') !== 'google') {
+    resend.hidden = false;
+    $('#message').textContent = 'Enter your email to request a new link.';
+  }
+  if (!emailRegistration) {
+    $('#register').hidden = true;
+    $('.switch').hidden = true;
+    resend.hidden = true;
+    $('#googleHint').textContent = config.google
+      ? 'New here? Continue with Google. Existing accounts can still sign in below.'
+      : 'New accounts are temporarily paused.';
+  }
   const button = $('#google');
   if (!config.google) {
-    $('#googleHint').textContent = 'Google sign-in is unavailable. Use your email below.';
+    if (emailRegistration) $('#googleHint').textContent = 'Google sign-in is unavailable. Use your email below.';
     return;
   }
   if (!config.firebase) {
@@ -100,7 +117,7 @@ $('#account').onsubmit = async (event) => {
     const result = await res.json();
     if (result.confirmEmail) {
       mode(false);
-      resend.hidden = false;
+      resend.hidden = !emailRegistration;
       $('#account').elements.password.value = '';
       $('#message').textContent = 'Check your email to confirm your account, then sign in here.';
       return;
@@ -131,8 +148,7 @@ if (params.get('error') === 'google')
   $('#message').textContent = 'Google sign-in did not finish. Please try again.';
 else if (params.has('error') || fragment.has('error')) {
   $('#message').textContent =
-    'This confirmation link could not be used. Enter your email to request another.';
-  resend.hidden = false;
+    'This confirmation link could not be used. Try signing in with Google.';
 } else if (params.has('code') || fragment.get('type') === 'signup') {
   $('#message').textContent = 'Sign in with your email and password to continue.';
   history.replaceState(null, '', location.pathname);
