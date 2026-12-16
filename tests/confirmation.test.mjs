@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { confirmationPolicy } from '../server/auth/confirmation.mjs';
 
 test('confirmation requests are paused by default', () => {
@@ -32,7 +33,7 @@ test('cloud registration and resend stop before any outgoing request', async (t)
   const network = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected request'));
   const { candidateAuth } = await import('../server/auth/candidates.mjs');
   const auth = candidateAuth({ exec() {} }, 'http://localhost', async () => ({
-    email: 'candidate@company.com', password: 'offline-only',
+    email: 'candidate@company.com', password: randomUUID(),
   }));
   for (const action of ['register', 'resend']) {
     const url = new URL('/api/candidate/' + action, 'http://localhost');
