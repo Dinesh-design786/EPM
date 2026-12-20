@@ -1,7 +1,13 @@
 {
+  "name": "epm-referral-community",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env start.mjs",
-    "test": "node --test"
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check server.mjs && node --check start.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

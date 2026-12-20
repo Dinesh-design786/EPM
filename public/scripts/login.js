@@ -89,7 +89,10 @@ async function prepareGoogle(config) {
         body: JSON.stringify({ idToken: await user.getIdToken() }),
       });
       if (!response.ok) throw Error('Verification failed');
-      location.replace('/jobs');
+      const data = await response.json().catch(() => ({}));
+      location.replace(
+        data.role === 'admin' ? '/admin' : data.role === 'company' ? '/company' : '/jobs',
+      );
     } catch (error) {
       const messages = {
         'auth/popup-blocked': 'Allow pop-ups for this site and try Google again.',
@@ -123,7 +126,9 @@ $('#account').onsubmit = async (event) => {
       return;
     }
     if (!res.ok) throw Error(result.error);
-    location.replace('/jobs');
+    location.replace(
+      result.role === 'admin' ? '/admin' : result.role === 'company' ? '/company' : '/jobs',
+    );
   } catch (err) {
     $('#message').textContent = err.message;
   } finally {

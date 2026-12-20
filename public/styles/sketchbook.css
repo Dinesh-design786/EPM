@@ -314,8 +314,60 @@ small,
 .tag {
   background: #e3e8d8;
 }
-.tag.draft {
+.tag.draft,
+.tag.pending-review {
   background: #f2dfc6;
+}
+.tag.rejected,
+.tag.expired,
+.tag.archived {
+  background: #eadcd7;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+}
+.metric strong {
+  display: block;
+  font: 400 34px/1.1 var(--display);
+  color: var(--earth);
+}
+.applyForm {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.applyForm textarea,
+.applyForm input[type='file'] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #bcb29f;
+  border-radius: 5px;
+  background: #fffcf5;
+}
+.aiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.consentRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  grid-column: 1 / -1;
+}
+.consentRow input {
+  width: auto;
 }
 .banner,
 #epm-board .hero {
@@ -340,7 +392,7 @@ small,
   letter-spacing: 0.005em;
 }
 #epm-board .logo {
-  background: #eee5d4 !important;
+  background: #eee5d4;
   color: var(--earth);
   font: 400 italic 24px var(--display);
   border-radius: 50%;

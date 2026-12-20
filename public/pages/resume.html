@@ -17,7 +17,7 @@
     <main>
       <div class="checkhead">
         <h1>Résumé checker</h1>
-        <p>See how many of each role’s listed skills appear in your résumé.</p>
+        <p>See how many of each role’s listed skills appear in your résumé, or run optional BYOK AI feedback.</p>
       </div>
       <div class="checker">
         <form class="card" id="checker">
@@ -25,7 +25,7 @@
           <label class="file"
             >Choose a file<input type="file" accept=".pdf,.docx,.txt" id="file"
           /></label>
-          <p class="muted">PDF, DOCX or TXT · up to 5 MB. Your résumé stays in this browser.</p>
+          <p class="muted">PDF, DOCX or TXT · up to 5 MB. Text extraction stays in this browser.</p>
           <label
             >Résumé text<textarea
               id="text"
@@ -45,6 +45,32 @@
           <div id="results"></div>
         </section>
       </div>
+      <section class="card" style="margin-top: 20px" id="aiCard">
+        <h2>Optional BYOK AI review</h2>
+        <p class="muted">
+          Use your own OpenAI, Gemini, or Anthropic API key for role-specific guidance. Keys are never logged or returned.
+        </p>
+        <form id="aiForm" class="aiGrid">
+          <label>Target role<select id="aiJob" required><option value="">Check matches first…</option></select></label>
+          <label
+            >Provider<select id="aiProvider">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+            </select></label
+          >
+          <label
+            >Your API key<input id="aiKey" type="password" autocomplete="off" placeholder="Optional if saved"
+          /></label>
+          <label class="consentRow">
+            <input type="checkbox" id="aiConsent" required />
+            I consent to sending my résumé text to the selected AI provider.
+          </label>
+          <button class="primary" id="aiSubmit" type="submit">Run AI guidance</button>
+        </form>
+        <p id="aiNotice" role="status" class="muted"></p>
+        <div id="aiResult"></div>
+      </section>
     </main>
     <script type="module" src="/resume.js"></script>
   </body>

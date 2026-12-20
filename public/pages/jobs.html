@@ -20,8 +20,9 @@
           ><button data-tab="Saved">Saved jobs</button
           ><button data-tab="Applications">Applications</button
           ><a href="/resume" style="color: inherit; align-self: center; padding: 6px">Résumé checker</a
+          ><a href="/company" id="companyLink" hidden style="color: inherit; align-self: center; padding: 6px">Company</a
           ><button id="signout">Sign out</button
-          ><a href="admin.html" style="color: inherit; align-self: center; padding: 6px">Admin</a>
+          ><a href="/admin" id="adminLink" hidden style="color: inherit; align-self: center; padding: 6px">Admin</a>
         </nav>
       </header>
       <main>
@@ -29,7 +30,7 @@
           <div class="art" aria-hidden="true"></div>
           <div class="eyebrow">India opportunity board</div>
           <h1>Find your <em>next role.</em></h1>
-          <p>Discover IT and non-IT opportunities across India.</p>
+          <p>Discover verified IT and non-IT opportunities across India.</p>
           <form class="search" role="search">
             <span aria-hidden="true">⌕</span
             ><input
@@ -46,37 +47,55 @@
             </div>
             <div class="filters">
               <select aria-label="Category">
-                <option>All categories</option>
-                <option>IT</option>
-                <option>Non-IT</option></select
+                <option value="">All categories</option>
+                <option value="IT">IT</option>
+                <option value="Non-IT">Non-IT</option></select
               ><select aria-label="Location">
-                <option>All locations</option></select
+                <option value="">All locations</option></select
               ><select aria-label="Work mode">
-                <option>Work mode</option>
-                <option>Hybrid</option>
-                <option>Remote</option>
-                <option>On-site</option>
+                <option value="">Work mode</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Remote">Remote</option>
+                <option value="On-site">On-site</option></select
+              ><select aria-label="Employment">
+                <option value="">Employment type</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Internship">Internship</option>
               </select>
             </div>
+            <p id="boardNotice" role="status" class="minor"></p>
             <div class="details" hidden tabindex="-1"></div>
             <div class="grid"></div>
+            <div class="pager" id="pager" hidden>
+              <button type="button" id="prevPage">Previous</button>
+              <span id="pageInfo" class="minor"></span>
+              <button type="button" id="nextPage">Next</button>
+            </div>
           </section>
           <aside>
-            <section>
+            <section id="planCard">
               <div class="eyebrow">Weekly plan</div>
               <h3>EPM Starter</h3>
               <div><span class="price">₹49</span> / 7 days</div>
               <hr />
-              <b>15 application credits</b>
-              <p class="minor">Use credits for EPM applications and employer-site referrals.</p>
+              <b id="creditBalance">15 application credits</b>
+              <p class="minor" id="creditExpiry">
+                Use credits for EPM applications and employer-site referrals.
+              </p>
+              <button type="button" class="primary" id="buyPlan" style="width: 100%; margin-top: 12px">
+                Activate ₹49 plan
+              </button>
               <hr />
               <p class="minor">Renew manually. Unused credits expire after 7 days.</p>
             </section>
           </aside>
         </div>
       </main>
-      <footer>Design preview · Sample opportunities and applications</footer>
+      <footer>EPM Referral Community · India opportunity board</footer>
     </div>
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script type="module" src="board.js"></script>
   </body>
 </html>

@@ -1,46 +1,44 @@
 # EPM Referral Community
 
-Use Node.js 24 and run `npm ci` on a fresh checkout. Double-click **Start EPM.cmd** or run
-`npm start`. Open [candidate login](http://127.0.0.1:4173/) or the
-[admin workspace](http://127.0.0.1:4173/admin). Restart the server after editing server modules.
+Cloud-first India job discovery, application, résumé-matching, company-review, and admin publishing platform built with **Node.js ESM** and **Supabase (PostgreSQL + Auth + Private Storage)**.
 
-Keep the existing local `.env` private. See `.env.example` for configuration names.
-Use Git to push changes so the directory structure and ignore rules are preserved.
-Before committing, check `git status --short` for private files or debug logs.
-Without cloud settings, the launcher uses local SQLite and generates a missing admin password in
-`.env`. Run `npm test` to check listing validation and skill matching without connecting to live data.
+> **No SQLite or mock data in runtime:** The server fails fast unless live cloud environment variables are configured in `.env` (see [.env.example](.env.example)).
 
-## Confirmation emails
+## Quick start (live cloud keys)
 
-Supabase registration and confirmation resends are paused by default. Existing confirmed accounts
-can sign in with a password. Google sign-in remains available when configured. For development,
-use local SQLite without Supabase settings. Local registration sends no mail.
+1. Use **Node.js 24 LTS** (`.nvmrc`) and run `npm ci`.
+2. In your **Supabase project SQL editor**, run migrations in order:
+   - `supabase/migrations/202612140001_epm_jobs.sql` *(if starting fresh)*
+   - `supabase/migrations/202612190001_epm_production_schema.sql` *(normalized schema, RLS, private `epm-resumes` bucket, and atomic RPCs)*
+3. Copy `.env.example` to `.env` and fill in your live keys:
+   - Required: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
+   - Payments: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+   - Optional: `EPM_ENCRYPTION_KEY` (BYOK persistence), `EPM_INGEST_SECRET` (n8n ingestion), `FIREBASE_*` (Google sign-in bridge)
+4. Promote your first admin user in Supabase SQL:
+   ```sql
+   update public.epm_profiles set role = 'admin' where email = 'you@company.com';
+   ```
+   Enroll TOTP MFA in Supabase Auth (or set `EPM_REQUIRE_ADMIN_MFA=false` only for initial staging bootstrap).
+5. Run `npm start` (or double-click `Start EPM.cmd`). Health probes: `GET /healthz` and `GET /readyz`.
+6. Run `npm test` to verify validation, crypto, HMAC webhook verification, RBAC, storage magic-byte checks, confirmation policies, and skill matching.
 
-Before enabling public email registration, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
-in Supabase Auth, verify your sender, and enable bounce suppression with your provider.
-Keep email confirmations enabled. Set `EPM_AUTH_EMAILS=true` in the private server environment
-and restart EPM. Use a controlled inbox to verify delivery. Set the flag back to false and restart
-to pause sending again.
+## Architecture overview
 
-EPM allows one confirmation attempt per address and ten total per server process per hour.
-These counters reset on restart. Requests made directly to Supabase bypass EPM, so configure
-provider-side rate limits and monitor delivery events as well.
-
-## Where to make changes
-
-| Folder | Responsibility |
+| Path | Responsibility |
 | --- | --- |
-| public/pages | Login, job board, résumé checker and admin markup |
-| public/styles and public/assets | Page styles and shared Sketchbook theme resources |
-| public/scripts | Page modules, shared DOM helpers and job fetching in shared.js |
-| server/auth | Candidate sessions, Firebase verification and admin sign-in |
-| server/db | SQLite, sample data and Supabase access |
-| server | Listing validation, HTTP helpers and public URL mapping |
-| supabase/migrations | Database schema changes |
-| docs | Product requirements and implementation plan |
-| data | Local database, previews and logs |
+| `server.mjs` | HTTP server, security headers (CSP/HSTS), host/origin guards, health probes, graceful shutdown |
+| `server/config.mjs` | Fail-fast live cloud environment validator |
+| `server/db/` | Supabase client (`supabase.mjs`) and normalized FTS-indexed job repository (`jobs.mjs`) |
+| `server/auth/` | Stateless Postgres sessions & PKCE OAuth (`sessions.mjs`), candidate auth, admin MFA auth, RBAC, email budget guard |
+| `server/routes/` | Jobs & saved jobs, Razorpay checkout + webhooks, atomic applications + company portal, résumé upload, BYOK AI adapter, n8n ingestion |
+| `server/storage.mjs` | Private Supabase Storage (`epm-resumes`) with magic-byte validation & signed download URLs |
+| `public/pages/` | Login (`/`), job board (`/jobs`), résumé checker (`/resume`), company portal (`/company`), admin desk (`/admin`) |
+| `public/scripts/` | Vanilla ES modules + client-side PDF/DOCX extraction (`extract.mjs`) and skill matching (`matching.mjs`) |
+| `supabase/migrations/` | Production PostgreSQL schema, RLS, Storage bucket, and atomic concurrency-safe RPCs |
 
-For a new page, add its name to the page list in `server/static.mjs`. JavaScript and CSS files
-directly inside the public scripts and styles folders are served at root URLs. Keep secrets outside
-these folders. Use `publishedJobs()` for candidate listings. Résumé parsing lives in `extract.mjs`
-and skill scoring in `matching.mjs`.
+## Key security & reliability notes
+
+- **Atomic credits:** `epm_apply_with_credit` locks the active subscription row (`FOR UPDATE`), prevents duplicate charges via `(user_id, job_id, subscription_id)`, and writes an immutable `credit_ledger` entry.
+- **Idempotent payments:** `POST /api/payments/razorpay/webhook` verifies `x-razorpay-signature` over raw request bytes and invokes `epm_activate_subscription`.
+- **Confirmation emails:** Paused by default (`EPM_AUTH_EMAILS=false`). Enable only after configuring custom SMTP and bounce suppression in Supabase Auth.
+- **Automated ingestion:** `POST /api/ingest/jobs` authenticates via `X-EPM-Signature` (HMAC-SHA256) or `X-EPM-Ingest-Key`, deduplicates via SHA-256 fingerprint, and always forces `Pending Review` (never auto-publishes).

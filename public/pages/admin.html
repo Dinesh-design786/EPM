@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="mark" aria-hidden="true">✳</span>EPM <small>Referral Community</small>
       </div>
-      <a href="index.html">Candidate board</a>
+      <a href="/jobs">Candidate board</a>
     </header>
     <main>
       <div class="banner">
@@ -27,20 +27,38 @@
       <form id="login" class="panel">
         <h2>Admin sign-in</h2>
         <label
+          >Admin email<input type="email" name="email" autocomplete="username" required maxlength="254"
+        /></label>
+        <label
           >Password<input type="password" name="password" autocomplete="current-password" required
+        /></label>
+        <label id="mfaField" hidden
+          >6-digit authenticator code<input
+            type="text"
+            name="mfaCode"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            pattern="[0-9]{6}"
         /></label>
         <div class="actions"><button class="btn primary">Sign in</button></div>
       </form>
+      <section id="metrics" class="panel metrics" hidden></section>
       <form id="editor" class="panel" hidden>
         <h2 id="editorTitle">New job</h2>
         <div class="fields">
           <label>Job title<input name="title" required maxlength="200" /></label
           ><label>Company<input name="company" maxlength="200" /></label>
           <label
-            >India location<input
+            >India location (city)<input
               name="city"
               placeholder="e.g. Bengaluru or India-wide"
               maxlength="200" /></label
+          ><label
+            >State (optional)<input
+              name="state"
+              placeholder="e.g. Karnataka"
+              maxlength="120" /></label
           ><label
             >Work mode<select name="mode">
               <option>Hybrid</option>
@@ -66,7 +84,7 @@
               name="experience"
               maxlength="200"
               placeholder="e.g. Fresher or 2–4 years" /></label
-          ><label>Skills<input name="skills" maxlength="200" placeholder="e.g. SQL, analytics" /></label>
+          ><label>Skills<input name="skills" maxlength="500" placeholder="e.g. SQL, analytics" /></label>
           <label class="wide"
             >Job description<textarea name="description" rows="4" maxlength="8000"></textarea>
           </label>
@@ -89,9 +107,13 @@
         <div class="toolbar">
           <h2>Job listings</h2>
           <select aria-label="Filter listings" id="status">
-            <option>All statuses</option>
-            <option>Draft</option>
-            <option>Published</option>
+            <option value="">All statuses</option>
+            <option value="Pending Review">Pending Review</option>
+            <option value="Draft">Draft</option>
+            <option value="Published">Published</option>
+            <option value="Expired">Expired</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Archived">Archived</option>
           </select>
         </div>
         <div id="list"></div>

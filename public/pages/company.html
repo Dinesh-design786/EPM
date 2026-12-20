@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Company portal · EPM</title>
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="sketchbook.css" />
+  </head>
+  <body>
+    <div class="wash" aria-hidden="true"></div>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">✳</span>EPM <small>Company Portal</small>
+      </div>
+      <a href="/jobs">Opportunity board</a>
+    </header>
+    <main>
+      <div class="banner">
+        <div>
+          <div class="kicker">Employer workspace</div>
+          <h1>Applicant review</h1>
+        </div>
+      </div>
+      <p id="notice" role="status"></p>
+      <section class="panel">
+        <h2>Applications for your published roles</h2>
+        <div id="list"></div>
+      </section>
+    </main>
+    <script type="module" src="company.js"></script>
+  </body>
+</html>
