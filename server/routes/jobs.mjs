@@ -1,3 +1,4 @@
+import { liveOpenings, pageOf } from '../db/openings.mjs';
 import { body, reject } from '../http.mjs';
 import { JOB_STATUSES, jobFingerprint, listing } from '../jobs.mjs';
 import { requireAdmin, requireAuth } from '../auth/rbac.mjs';
@@ -13,6 +14,9 @@ export function createJobRoutes(supabase, jobRepo, config) {
     if (path === '/api/jobs' && method === 'GET') {
       requireAuth(session, 'Sign in to browse jobs.');
       const params = url.searchParams;
+      if (params.get('source') === 'employers') {
+        return json(200, pageOf(await liveOpenings(), params));
+      }
       const result = await jobRepo.queryJobs({
         publishedOnly: true,
         q: params.get('q') || '',
@@ -35,7 +39,13 @@ export function createJobRoutes(supabase, jobRepo, config) {
     const publicJobMatch = /^\/api\/jobs\/(\d+)$/.exec(path);
     if (publicJobMatch && method === 'GET') {
       requireAuth(session, 'Sign in to view this role.');
-      const job = await jobRepo.getJob(publicJobMatch[1]);
+      const id = Number(publicJobMatch[1]);
+      if (id >= 10000000000) {
+        const opening = (await liveOpenings()).find((job) => job.id === id);
+        if (!opening) reject(404, 'Listing unavailable.');
+        return json(200, opening);
+      }
+      const job = await jobRepo.getJob(id);
       if (!job || job.status !== 'Published') reject(404, 'Listing not found.');
       json(200, job);
       return true;

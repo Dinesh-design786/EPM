@@ -2,6 +2,7 @@ import { $, apiJson, element, publishedJobs } from './shared.js';
 
 const panel = $('.details');
 const notice = (text) => ($('#boardNotice').textContent = text || '');
+const source = $('select[aria-label="Job source"]');
 const filters = {
   category: $('select[aria-label="Category"]'),
   city: $('select[aria-label="Location"]'),
@@ -106,6 +107,17 @@ async function startCheckout() {
 $('#buyPlan').onclick = startCheckout;
 
 function showDetails(job) {
+  if (job.employerFeed) {
+    const link = element('a', 'Apply on employer website ↗', 'primary');
+    link.href = job.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    panel.replaceChildren(element('h3', job.title), element('p', job.description), link,
+      button('Close', () => { panel.hidden = true; }));
+    panel.hidden = false;
+    panel.focus();
+    return;
+  }
   const external = job.destination === 'External';
   const existingApp = applicationsByJob.get(job.id);
   const completed = Boolean(existingApp);
@@ -259,7 +271,8 @@ function jobCard(job) {
   );
   save.setAttribute('aria-label', 'Save ' + job.title);
   save.setAttribute('aria-pressed', String(isSaved));
-  top.append(company, save);
+  top.append(company);
+  if (!job.employerFeed) top.append(save);
 
   const tags = element('div', '', 'tags');
   for (const value of [job.mode, job.employment, job.experience].filter(Boolean)) {
@@ -309,6 +322,7 @@ async function refresh() {
       total = jobs.length;
     } else {
       const result = await publishedJobs({
+        source: source.value,
         q: query,
         category: filters.category.value,
         city: filters.city.value,
@@ -364,6 +378,12 @@ $('.search').onsubmit = (event) => {
   refresh();
 };
 
+source.onchange = () => {
+  for (const filter of Object.values(filters)) filter.selectedIndex = 0;
+  panel.hidden = true;
+  page = 1;
+  refresh();
+};
 for (const filter of Object.values(filters)) {
   filter.onchange = () => {
     page = 1;
